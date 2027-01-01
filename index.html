@@ -102,6 +102,10 @@ main{display:block}.on main{width:min(1240px,100% - 20px);margin:14px auto 20px;
 .on[data-view=home] :is(main,footer){display:none}
 .on .end{width:min(1240px,100% - 20px);margin:0 auto 20px;border-radius:30px;padding-block:36px}
 .band{padding-inline:clamp(16px,5vw,72px)!important;padding-top:clamp(20px,3.4vw,44px)}
+.on .shut.js{display:block;position:relative;height:0;z-index:4}
+.shut a{position:absolute;right:14px;top:18px;width:46px;height:46px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;background:#fffdf8;color:var(--ink);transition:background .2s,color .2s,rotate .3s}
+.shut a:hover{background:var(--ink);color:#fffdf8;rotate:90deg}.shut svg{width:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+@media(min-width:1200px){.on .shut.js{position:sticky;top:76px}}
 main>section.open{animation:cardin .55s cubic-bezier(.2,.8,.2,1)}
 .back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:10px}.board .back{color:var(--sun)}
 .turn{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;max-width:none;margin:40px 0 0;border-top:1px solid var(--line);padding-top:12px}.turn a{display:inline-flex;align-items:center;min-height:44px}.board .turn{border-color:#4c8580}
@@ -275,6 +279,7 @@ table{font-size:14px}.n td,.n th{padding:9px 5px}.n{font-size:13px}
 </div>
 </header>
 <main>
+<div class="shut js"><a href="#top" aria-label="Close this book and go back to the bookshelf" title="Close book (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a></div>
 
 
 <section class="band" id="schedule" data-view="schedule">
@@ -814,7 +819,8 @@ addEventListener('pointermove',e=>{const d=S.drag;if(!d||e.pointerId!==d.id)retu
 const drop=e=>{const d=S.drag;if(!d||e.pointerId!==d.id)return;S.drag=null;if(moved){const to=S.focus-clamp(d.v*.45,-.9,.9);focusBook(Math.round(to));setTimeout(()=>moved=false,0)}};
 addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
 let wheel=0;stage.addEventListener('wheel',e=>{if(S.phase!=='shelf'||e.ctrlKey)return;e.preventDefault();const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,n=performance.now();if(Math.abs(d)>12&&n-wheel>230){wheel=n;focusBook(S.target+Math.sign(d))}},{passive:false});
-addEventListener('keydown',e=>{if(root.dataset.view!=='home'||document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey||e.altKey)return;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&root.dataset.view!=='home'&&!document.querySelector('dialog[open]')){location.hash='#top';return}
+  if(root.dataset.view!=='home'||document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey||e.altKey)return;
   if(S.sel>=0){if(e.key==='Escape')leave();return}
   const to={ArrowLeft:S.target-1,ArrowRight:S.target+1,Home:0,End:N-1}[e.key];if(to!==undefined){e.preventDefault();focusBook(to);if(stage.contains(document.activeElement))bks[S.target].el.focus({preventScroll:true})}
   else if(e.key==='Enter'&&document.activeElement===document.body)go(S.target)});
